@@ -1310,7 +1310,9 @@ final class GameScene: SKScene {
         }
 
         // The hangar's soft currency: a cut of the score plus a wave bonus.
-        let creditsEarned = score / 40 + wave * 20
+        // Wave bonus applies only after wave 1 is cleared or the run reaches 1000 points.
+        let waveBonus = (wave > 1 || score >= 1_000) ? wave * 20 : 0
+        let creditsEarned = max(0, score / 40 + waveBonus)
         store?.addCredits(creditsEarned)
 
         let stats = RunStats(
