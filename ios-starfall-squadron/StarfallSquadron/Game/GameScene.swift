@@ -701,17 +701,15 @@ final class GameScene: SKScene {
 
         let beamX = player.position.x
         let beamY = player.position.y + 24
-        for enemy in enemies where enemy.position.y > player.position.y {
+        for enemy in enemies where enemy.position.y > beamY {
             let dx = abs(enemy.position.x - beamX)
-            let dy = abs(enemy.position.y - beamY)
-            if dx < enemy.hitRadius + 7 && dy < enemy.hitRadius + 40 {
+            if dx < enemy.hitRadius + 7 {
                 damage(enemy: enemy, amount: 1)
             }
         }
-        if let boss, boss.entryComplete {
+        if let boss, boss.entryComplete, boss.position.y > beamY {
             let dx = abs(boss.position.x - beamX)
-            let dy = abs(boss.position.y - beamY)
-            if dx < boss.hullSize.width * 0.34 && dy < boss.hullSize.height * 0.4 {
+            if dx < boss.hullSize.width * 0.34 {
                 damage(boss: boss, amount: 1)
             }
         }
