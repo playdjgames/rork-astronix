@@ -86,7 +86,10 @@ struct HUDView: View {
     }
 
     private var scoreText: String {
-        String(format: "%06d", min(session.score, 999_999))
+        if session.score < 1_000_000 {
+            return String(format: "%06d", session.score)
+        }
+        return session.score.formatted()
     }
 
     /// Bottom-right hull-ability button: ring fills as the cooldown recharges,
