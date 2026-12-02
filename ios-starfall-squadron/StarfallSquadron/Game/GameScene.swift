@@ -94,6 +94,11 @@ final class GameScene: SKScene {
     /// The equipped hull, whose stats shape fire rate, volley, damage, and handling.
     private var ship: ShipClass { store?.equippedShip ?? ShipClasses.defaultShip }
 
+    /// Bolt damage including the hangar's permanent damage upgrade.
+    private var effectiveBoltDamage: Int {
+        ship.boltDamage + (store?.damageUpgradeLevel ?? 0)
+    }
+
     /// Active daily rule twist, if any.
     private var modifier: DailyModifier? { challenge?.modifier }
 
@@ -244,7 +249,7 @@ final class GameScene: SKScene {
     private func startRun() {
         isRunOver = false
         score = 0
-        lives = (challenge?.startingLives ?? 3) + ship.bonusLives
+        lives = (challenge?.startingLives ?? 3) + ship.bonusLives + (store?.livesUpgradeLevel ?? 0)
         wave = 1
         enemiesDestroyed = 0
         highestCombo = 1
@@ -527,9 +532,12 @@ final class GameScene: SKScene {
             clearLaser()
             if wantsFire, fireCooldown <= 0 {
                 firePlayerWeapon(from: player.position)
-                fireCooldown = activeEffects[.rapidFire] != nil
+                // Permanent fire-rate upgrade: -6% cooldown per level, never below 0.07s.
+                let upgradeScale = 1.0 - Double(store?.fireUpgradeLevel ?? 0) * 0.06
+                let baseCooldown = activeEffects[.rapidFire] != nil
                     ? Tune.rapidCooldown * ship.fireScale
                     : Tune.playerBaseCooldown * ship.fireScale
+                fireCooldown = max(0.07, baseCooldown * upgradeScale)
             }
         }
     }
@@ -571,7 +579,7 @@ final class GameScene: SKScene {
 
         case "hellion":
             let vel = CGVector(dx: 0, dy: Tune.bulletSpeed * 1.15)
-            let bullet = BulletNode(isEnemy: false, velocity: vel, damage: ship.boltDamage * 3,
+            let bullet = BulletNode(isEnemy: false, velocity: vel, damage: effectiveBoltDamage * 3,
                                     length: 40, width: 7, color: ship.uiAccent)
             bullet.position = CGPoint(x: player.position.x, y: player.position.y + 30)
             bullet.zPosition = 15
@@ -632,7 +640,7 @@ final class GameScene: SKScene {
         let bullet = BulletNode(
             isEnemy: false,
             velocity: velocity,
-            damage: ship.boltDamage,
+            damage: effectiveBoltDamage,
             length: 26,
             width: 4.5 * ship.bulletScale,
             color: ship.uiAccent

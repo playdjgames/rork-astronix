@@ -18,6 +18,9 @@ final class GameStore {
         static let credits = "starfall.credits"
         static let ownedShips = "starfall.ownedShips"
         static let equippedShip = "starfall.equippedShip"
+        static let upgradeFire = "starfall.upgrade.fire"
+        static let upgradeDamage = "starfall.upgrade.damage"
+        static let upgradeLives = "starfall.upgrade.lives"
     }
 
     private let defaults = UserDefaults.standard
@@ -36,6 +39,12 @@ final class GameStore {
     /// Hulls bought with credits; the free starter is always flyable.
     private(set) var ownedShipIDs: Set<String> = []
     private(set) var equippedShipID: String = ShipClasses.defaultShip.id
+
+    /// Permanent hangar upgrades, bought with credits. They persist across
+    /// runs and stack with every hull. Hard-capped: 8 fire, 6 damage, 3 lives.
+    private(set) var fireUpgradeLevel: Int = 0
+    private(set) var damageUpgradeLevel: Int = 0
+    private(set) var livesUpgradeLevel: Int = 0
 
     var autoFire: Bool {
         didSet { defaults.set(autoFire, forKey: Keys.autoFire) }
@@ -121,6 +130,48 @@ final class GameStore {
         defaults.set(credits, forKey: Keys.credits)
     }
 
+    // MARK: - Permanent upgrades
+
+    func fireUpgradeCost() -> Int { 800 + fireUpgradeLevel * 600 }
+    func damageUpgradeCost() -> Int { 1200 + damageUpgradeLevel * 900 }
+    func livesUpgradeCost() -> Int { 2000 + livesUpgradeLevel * 1500 }
+
+    /// Buys the next Fire Rate level. Returns false when maxed or unaffordable.
+    @discardableResult
+    func purchaseFireUpgrade() -> Bool {
+        let cost = fireUpgradeCost()
+        guard credits >= cost, fireUpgradeLevel < 8 else { return false }
+        credits -= cost
+        fireUpgradeLevel += 1
+        defaults.set(credits, forKey: Keys.credits)
+        defaults.set(fireUpgradeLevel, forKey: Keys.upgradeFire)
+        return true
+    }
+
+    /// Buys the next Bolt Damage level. Returns false when maxed or unaffordable.
+    @discardableResult
+    func purchaseDamageUpgrade() -> Bool {
+        let cost = damageUpgradeCost()
+        guard credits >= cost, damageUpgradeLevel < 6 else { return false }
+        credits -= cost
+        damageUpgradeLevel += 1
+        defaults.set(credits, forKey: Keys.credits)
+        defaults.set(damageUpgradeLevel, forKey: Keys.upgradeDamage)
+        return true
+    }
+
+    /// Buys the next Bonus Lives level. Returns false when maxed or unaffordable.
+    @discardableResult
+    func purchaseLivesUpgrade() -> Bool {
+        let cost = livesUpgradeCost()
+        guard credits >= cost, livesUpgradeLevel < 3 else { return false }
+        credits -= cost
+        livesUpgradeLevel += 1
+        defaults.set(credits, forKey: Keys.credits)
+        defaults.set(livesUpgradeLevel, forKey: Keys.upgradeLives)
+        return true
+    }
+
     init() {
         autoFire = defaults.object(forKey: Keys.autoFire) as? Bool ?? true
         musicEnabled = defaults.object(forKey: Keys.music) as? Bool ?? true
@@ -145,6 +196,9 @@ final class GameStore {
         }
 
         credits = defaults.object(forKey: Keys.credits) as? Int ?? 0
+        fireUpgradeLevel = defaults.integer(forKey: Keys.upgradeFire)
+        damageUpgradeLevel = defaults.integer(forKey: Keys.upgradeDamage)
+        livesUpgradeLevel = defaults.integer(forKey: Keys.upgradeLives)
         if let savedIDs = defaults.array(forKey: Keys.ownedShips) as? [String] {
             ownedShipIDs = Set(savedIDs)
         }

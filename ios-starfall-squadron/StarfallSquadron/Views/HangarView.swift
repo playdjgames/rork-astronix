@@ -19,6 +19,35 @@ struct HangarView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 14) {
+                        sectionLabel("PERMANENT UPGRADES", subtitle: "STACKS WITH EVERY HULL")
+
+                        UpgradeRow(
+                            title: "FIRE RATE",
+                            icon: "bolt.fill",
+                            level: store.fireUpgradeLevel,
+                            maxLevel: 8,
+                            cost: store.fireUpgradeCost(),
+                            bonusText: "-6% COOLDOWN PER LEVEL"
+                        ) { store.purchaseFireUpgrade() }
+
+                        UpgradeRow(
+                            title: "BOLT DAMAGE",
+                            icon: "flame.fill",
+                            level: store.damageUpgradeLevel,
+                            maxLevel: 6,
+                            cost: store.damageUpgradeCost(),
+                            bonusText: "+1 BOLT DAMAGE PER LEVEL"
+                        ) { store.purchaseDamageUpgrade() }
+
+                        UpgradeRow(
+                            title: "BONUS LIVES",
+                            icon: "plus.square.fill.on.square.fill",
+                            level: store.livesUpgradeLevel,
+                            maxLevel: 3,
+                            cost: store.livesUpgradeCost(),
+                            bonusText: "+1 STARTING LIFE PER LEVEL"
+                        ) { store.purchaseLivesUpgrade() }
+
                         sectionLabel("STARFIGHTERS", subtitle: "EARN CREDITS ON EVERY RUN")
                         ForEach(ShipClasses.all) { ship in
                             ShipCard(ship: ship, previewSkin: store.equippedSkin)
@@ -139,6 +168,142 @@ struct HangarView: View {
         withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
             store.equip(skin)
         }
+    }
+}
+
+/// One permanent-upgrade purchase row: icon, name, level, next cost, and an
+/// UPGRADE pill. A denied purchase shakes the row like the ship cards.
+private struct UpgradeRow: View {
+    @Environment(GameStore.self) private var store
+
+    let title: String
+    let icon: String
+    let level: Int
+    let maxLevel: Int
+    let cost: Int
+    let bonusText: String
+    let purchase: () -> Bool
+
+    @State private var isPressed = false
+    @State private var deniedCount = 0
+
+    private var isMaxed: Bool { level >= maxLevel }
+    private var isAffordable: Bool { store.credits >= cost }
+
+    var body: some View {
+        Button {
+            action()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 17, weight: .black))
+                    .foregroundStyle(Theme.green)
+                    .neonGlow(Theme.green, radius: 6, intensity: 0.6)
+                    .frame(width: 40, height: 40)
+                    .background {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Theme.ink.opacity(0.85))
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(Theme.green.opacity(0.4), lineWidth: 1.2)
+                    }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 7) {
+                        Text(title)
+                            .font(Theme.display(17))
+                            .tracking(1.4)
+                            .foregroundStyle(Color.white)
+                        Text("LVL \(level)/\(maxLevel)")
+                            .font(Theme.mono(12, weight: .heavy))
+                            .foregroundStyle(Theme.amber)
+                    }
+                    Text(bonusText)
+                        .font(Theme.label(9, weight: .semibold))
+                        .tracking(1.4)
+                        .foregroundStyle(.white.opacity(0.45))
+                }
+
+                Spacer(minLength: 8)
+
+                upgradePill
+                    .scaleEffect(isPressed ? 0.96 : 1)
+            }
+            .padding(12)
+            .background {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(Theme.surface.opacity(0.65))
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(Theme.green.opacity(0.35), lineWidth: 1.2)
+            }
+            .scaleEffect(1)
+        }
+        .buttonStyle(.plain)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in withAnimation(.easeOut(duration: 0.1)) { isPressed = true } }
+                .onEnded { _ in withAnimation(.easeOut(duration: 0.2)) { isPressed = false } }
+        )
+        .modifier(ShakeEffect(animatableData: CGFloat(deniedCount)))
+        .animation(.easeOut(duration: 0.45), value: deniedCount)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    @ViewBuilder
+    private var upgradePill: some View {
+        if isMaxed {
+            Text("MAX")
+                .font(Theme.label(13))
+                .tracking(1.6)
+                .foregroundStyle(Theme.green)
+                .frame(minWidth: 86, minHeight: 34)
+                .background { Capsule().fill(Theme.ink.opacity(0.8)) }
+                .overlay { Capsule().strokeBorder(Theme.green.opacity(0.7), lineWidth: 1.4) }
+        } else {
+            HStack(spacing: 6) {
+                Image(systemName: "coins")
+                Text(cost.formatted())
+                    .font(Theme.mono(13, weight: .heavy))
+            }
+            .font(Theme.label(13))
+            .tracking(1.2)
+            .foregroundStyle(isAffordable ? Theme.void : .white.opacity(0.4))
+            .frame(minWidth: 86, minHeight: 34)
+            .background {
+                Capsule().fill(isAffordable ? AnyShapeStyle(Theme.green) : AnyShapeStyle(Theme.ink.opacity(0.9)))
+            }
+            .overlay {
+                if isAffordable {
+                    Capsule().strokeBorder(Theme.green.opacity(0.8), lineWidth: 1.4)
+                }
+            }
+            .shadow(color: isAffordable ? Theme.green.opacity(0.45) : .clear, radius: 10)
+        }
+    }
+
+    private func action() {
+        guard !isMaxed else {
+            Haptics.warning()
+            deniedCount += 1
+            return
+        }
+        if purchase() {
+            Haptics.success()
+            AudioEngine.shared.play(.powerUp)
+        } else {
+            Haptics.warning()
+            deniedCount += 1
+        }
+    }
+
+    private var accessibilityText: String {
+        if isMaxed { return "\(title), maximum level \(maxLevel)" }
+        if isAffordable { return "\(title), level \(level) of \(maxLevel). Upgrade for \(cost.formatted()) credits." }
+        return "\(title), level \(level) of \(maxLevel). Need \(cost - store.credits) more credits to upgrade."
     }
 }
 
