@@ -37,6 +37,10 @@ struct ShipClass: Identifiable, Equatable {
     let startsShielded: Bool
     /// Slight visual bulk for heavy hulls.
     let hullScale: CGFloat
+    /// Seconds the hull's active ability takes to recharge. 0 = no ability.
+    let abilityCooldown: TimeInterval
+    /// HUD label for the hull's active ability (empty when the hull has none).
+    let abilityName: String
 
     var uiAccent: UIColor { UIColor(accent) }
 
@@ -58,6 +62,9 @@ struct ShipClass: Identifiable, Equatable {
         }
         return chips
     }
+
+    /// True when the hull has a usable active ability.
+    var hasAbility: Bool { abilityCooldown > 0 && !abilityName.isEmpty }
 }
 
 /// The purchasable roster, ordered from the free starter to the flagship.
@@ -76,7 +83,9 @@ enum ShipClasses {
             speedScale: 1.0,
             bonusLives: 0,
             startsShielded: false,
-            hullScale: 1.0
+            hullScale: 1.0,
+            abilityCooldown: 0,
+            abilityName: ""
         ),
         ShipClass(
             id: "tempest",
@@ -91,7 +100,9 @@ enum ShipClasses {
             speedScale: 1.2,
             bonusLives: 0,
             startsShielded: false,
-            hullScale: 0.96
+            hullScale: 0.96,
+            abilityCooldown: 8.0,
+            abilityName: "DASH"
         ),
         ShipClass(
             id: "aegis",
@@ -106,7 +117,9 @@ enum ShipClasses {
             speedScale: 0.95,
             bonusLives: 1,
             startsShielded: true,
-            hullScale: 1.04
+            hullScale: 1.04,
+            abilityCooldown: 12.0,
+            abilityName: "FORTIFY"
         ),
         ShipClass(
             id: "nova",
@@ -121,7 +134,9 @@ enum ShipClasses {
             speedScale: 1.0,
             bonusLives: 0,
             startsShielded: false,
-            hullScale: 1.0
+            hullScale: 1.0,
+            abilityCooldown: 10.0,
+            abilityName: "BURST"
         ),
         ShipClass(
             id: "hellion",
@@ -136,7 +151,9 @@ enum ShipClasses {
             speedScale: 0.9,
             bonusLives: 0,
             startsShielded: false,
-            hullScale: 1.07
+            hullScale: 1.07,
+            abilityCooldown: 9.0,
+            abilityName: "LANCE"
         ),
         ShipClass(
             id: "solaris",
@@ -151,7 +168,9 @@ enum ShipClasses {
             speedScale: 1.05,
             bonusLives: 1,
             startsShielded: true,
-            hullScale: 1.08
+            hullScale: 1.08,
+            abilityCooldown: 14.0,
+            abilityName: "OVERDRIVE"
         ),
     ]
 

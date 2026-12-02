@@ -2,7 +2,10 @@ import SwiftUI
 
 /// In-battle heads-up display: score, lives, wave, combo, power-up timers, boss bar.
 struct HUDView: View {
+    @Environment(GameStore.self) private var store
+
     let session: GameSession
+    var onAbility: () -> Void = {}
     var onPause: () -> Void
 
     var body: some View {
@@ -71,6 +74,11 @@ struct HUDView: View {
 
             Spacer()
         }
+        .overlay(alignment: .bottomTrailing) {
+            abilityButton
+                .padding(.trailing, 16)
+                .padding(.bottom, 10)
+        }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: session.bossActive)
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: session.banner)
         .animation(.easeOut(duration: 0.2), value: session.comboMultiplier)
@@ -79,6 +87,48 @@ struct HUDView: View {
 
     private var scoreText: String {
         String(format: "%06d", min(session.score, 999_999))
+    }
+
+    /// Bottom-right hull-ability button: ring fills as the cooldown recharges,
+    /// glows in the hull's accent when ready, dims while on cooldown. Hidden
+    /// entirely for hulls without an ability (Vanguard).
+    @ViewBuilder
+    private var abilityButton: some View {
+        let ship = store.equippedShip
+        if ship.hasAbility {
+            let isReady = session.abilityFraction >= 1
+            Button {
+                onAbility()
+            } label: {
+                ZStack {
+                    Circle()
+                        .stroke(ship.accent.opacity(0.22), lineWidth: 3.5)
+                    Circle()
+                        .trim(from: 0, to: session.abilityFraction)
+                        .stroke(
+                            ship.accent.opacity(isReady ? 1 : 0.55),
+                            style: StrokeStyle(lineWidth: 3.5, lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(-90))
+                    Text(ship.abilityName)
+                        .font(Theme.label(11))
+                        .tracking(1.4)
+                        .foregroundStyle(isReady ? ship.accent : ship.accent.opacity(0.45))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.horizontal, 7)
+                }
+                .frame(width: 62, height: 62)
+                .background {
+                    Circle().fill(Theme.void.opacity(0.72))
+                }
+                .neonGlow(ship.accent, radius: isReady ? 12 : 4, intensity: isReady ? 0.8 : 0.35)
+            }
+            .buttonStyle(.plain)
+            .disabled(!isReady)
+            .animation(.easeOut(duration: 0.18), value: isReady)
+            .accessibilityLabel("Activate \(ship.abilityName)")
+        }
     }
 
     /// Daily runs are a fixed-length set, so the HUD counts sorties instead of endless waves.

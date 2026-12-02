@@ -38,6 +38,10 @@ final class GameSession {
     var banner: Banner?
     var activePowerUps: [ActivePowerUp] = []
     var shieldCharged: Bool = false
+    /// Hull-ability readiness for the HUD ring: 1 = ready, 0 = just activated.
+    var abilityFraction: Double = 1
+    /// True while a timed hull ability (FORTIFY, OVERDRIVE) is running.
+    var abilityActive: Bool = false
     var phase: Phase = .playing
     var stats: RunStats = RunStats()
 
@@ -58,6 +62,8 @@ final class GameSession {
         banner = nil
         activePowerUps = []
         shieldCharged = false
+        abilityFraction = 1
+        abilityActive = false
         phase = .playing
         stats = RunStats()
     }

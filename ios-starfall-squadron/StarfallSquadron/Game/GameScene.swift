@@ -63,6 +63,8 @@ final class GameScene: SKScene {
     private var waveIntermission: TimeInterval = 0
     private var bossSpawnDelay: TimeInterval = 0
     private var laserTickTimer: TimeInterval = 0
+    private var abilityCooldownRemaining: TimeInterval = 0
+    private var abilityActiveUntil: TimeInterval = 0
 
     private var wave: Int = 1
     private var score: Int = 0
@@ -251,6 +253,8 @@ final class GameScene: SKScene {
         activeEffects = [:]
         hasShield = ship.startsShielded
         invulnTimer = Tune.invulnAfterRespawn
+        abilityCooldownRemaining = 0
+        abilityActiveUntil = 0
 
         spawnPlayer()
         session?.resetForNewRun(lives: lives)
@@ -438,6 +442,17 @@ final class GameScene: SKScene {
         scrollBackground(dt)
         updateEffects(dt)
         updatePlayer(dt)
+        if abilityCooldownRemaining > 0 {
+            abilityCooldownRemaining = max(0, abilityCooldownRemaining - dt)
+        }
+        if abilityActiveUntil > 0 {
+            abilityActiveUntil = max(0, abilityActiveUntil - dt)
+            if abilityActiveUntil == 0 && ship.id == "solaris" {
+                player?.setInvincibleAura(false)
+                player?.setShield(hasShield)
+            }
+        }
+        publishAbilityState()
         updateFormation(dt)
         updateEnemies(dt)
         updateBoss(dt)
@@ -517,6 +532,74 @@ final class GameScene: SKScene {
                     : Tune.playerBaseCooldown * ship.fireScale
             }
         }
+    }
+
+    /// Fires the equipped hull's active ability. Guarded so a dead or
+    /// respawning pilot, a run already over, or an ability on cooldown is a no-op.
+    private func tryActivateAbility() {
+        guard let player, !isAwaitingRespawn, ship.hasAbility else { return }
+        guard abilityCooldownRemaining <= 0 else { return }
+
+        abilityCooldownRemaining = ship.abilityCooldown
+        abilityActiveUntil = 0
+
+        switch ship.id {
+        case "tempest":
+            let dash = CGVector(dx: sin(player.zRotation) * 180, dy: cos(player.zRotation) * 180)
+            let newX = min(max(player.position.x + dash.dx, 26), size.width - 26)
+            let newY = min(max(player.position.y + dash.dy, playerMinY), playerMaxY)
+            player.position = CGPoint(x: newX, y: newY)
+            AudioEngine.shared.play(.powerUp)
+            Haptics.medium()
+
+        case "aegis":
+            hasShield = true
+            player.setShield(true)
+            session?.shieldCharged = true
+            abilityActiveUntil = 3.5
+            AudioEngine.shared.play(.powerUp)
+            Haptics.success()
+
+        case "nova":
+            for angle in [-0.35, 0.0, 0.35] {
+                let vel = CGVector(dx: sin(CGFloat(angle)) * Tune.bulletSpeed,
+                                   dy: cos(CGFloat(angle)) * Tune.bulletSpeed)
+                spawnPlayerBullet(at: CGPoint(x: player.position.x, y: player.position.y + 28),
+                                  velocity: vel, ship: ship)
+            }
+            AudioEngine.shared.play(.shoot, pitchVariation: true)
+
+        case "hellion":
+            let vel = CGVector(dx: 0, dy: Tune.bulletSpeed * 1.15)
+            let bullet = BulletNode(isEnemy: false, velocity: vel, damage: ship.boltDamage * 3,
+                                    length: 40, width: 7, color: ship.uiAccent)
+            bullet.position = CGPoint(x: player.position.x, y: player.position.y + 30)
+            bullet.zPosition = 15
+            battleLayer.addChild(bullet)
+            bullets.append(bullet)
+            AudioEngine.shared.play(.shoot, pitchVariation: true)
+
+        case "solaris":
+            activeEffects[.invincible] = 2.5
+            activeEffects[.multiplier] = 4.0
+            player.setInvincibleAura(true)
+            abilityActiveUntil = 2.5
+            AudioEngine.shared.play(.powerUp)
+            Haptics.success()
+
+        default:
+            break
+        }
+
+        publishAbilityState()
+    }
+
+    /// Mirrors ability state into the observable session so the HUD ring tracks it.
+    private func publishAbilityState() {
+        guard let session else { return }
+        let total = ship.abilityCooldown
+        session.abilityFraction = total > 0 ? 1 - abilityCooldownRemaining / total : 1
+        session.abilityActive = abilityActiveUntil > 0
     }
 
     private func firePlayerWeapon(from origin: CGPoint) {
@@ -1413,12 +1496,22 @@ final class GameScene: SKScene {
         lastUpdate = 0
     }
 
+    /// HUD hook: forwards the ability button tap through the guarded activation.
+    func requestAbility() {
+        tryActivateAbility()
+    }
+
     // MARK: - Touch controls
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = touches.first, session?.phase == .playing else { return }
         let location = touch.location(in: self)
         isFiringHeld = true
+        let abilityZone = CGRect(x: size.width - 100, y: 20, width: 80, height: 80)
+        if abilityZone.contains(location) && ship.hasAbility {
+            tryActivateAbility()
+            return
+        }
         if let player {
             dragOffset = player.position.x - location.x
             dragOffsetY = player.position.y - location.y

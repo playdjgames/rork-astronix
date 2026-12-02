@@ -26,7 +26,9 @@ struct BattleView: View {
                 }
 
                 if session.phase != .gameOver {
-                    HUDView(session: session) {
+                    HUDView(session: session, onAbility: {
+                        scene?.requestAbility()
+                    }) {
                         pause()
                     }
                     .allowsHitTesting(session.phase == .playing)
