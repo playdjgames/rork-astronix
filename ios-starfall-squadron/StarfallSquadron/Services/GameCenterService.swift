@@ -109,9 +109,13 @@ final class GameCenterService {
     private func present(_ viewController: UIViewController) {
         guard
             let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
-                ?? UIApplication.shared.connectedScenes.first as? UIWindowScene,
-            let root = scene.keyWindow?.rootViewController
+                ?? UIApplication.shared.connectedScenes.first as? UIWindowScene
         else { return }
+
+        let root: UIViewController? = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController
+            ?? scene.windows.first?.rootViewController
+
+        guard let root else { return }
 
         var presenter = root
         while let presented = presenter.presentedViewController {
