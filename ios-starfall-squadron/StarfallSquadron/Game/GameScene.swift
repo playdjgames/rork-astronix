@@ -853,9 +853,10 @@ final class GameScene: SKScene {
         let count = min(2 + boss.tier, 4)
         for i in 0..<count {
             let kind: EnemyKind = i % 2 == 0 ? .scout : .striker
+            let slot = formationSlots.isEmpty ? 0 : Int.random(in: 0..<formationSlots.count)
             let enemy = EnemyNode(
                 kind: kind,
-                slotIndex: formationSlots.isEmpty ? 0 : Int.random(in: 0..<formationSlots.count),
+                slotIndex: slot,
                 bonusHP: WavePlanner.bonusHP(for: kind, wave: wave, challenge: challenge)
             )
             enemy.zPosition = 10
