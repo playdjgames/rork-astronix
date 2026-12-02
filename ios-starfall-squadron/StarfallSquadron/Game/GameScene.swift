@@ -1170,9 +1170,20 @@ final class GameScene: SKScene {
             label = "DIVE! +"
         }
         addScore(points, at: enemy.position, label: label, color: EnemyNode.accentColor(enemy.kind))
-        shake(intensity: enemy.kind == .elite ? 8 : 3.5, duration: 0.16)
+        if enemy.kind == .elite {
+            shake(intensity: 14, duration: 0.28)
+            hitStop(duration: 0.06)
+        } else {
+            shake(intensity: 3.5, duration: 0.16)
+        }
         Haptics.medium()
         maybeDropPowerUp(from: enemy)
+        if comboCount >= 5 {
+            comboRing(at: enemy.position)
+            if Double.random(in: 0...1) < 0.65 {
+                dropPowerUp(at: enemy.position)
+            }
+        }
     }
 
     private func damage(boss: BossNode, amount: Int) {
@@ -1197,6 +1208,7 @@ final class GameScene: SKScene {
         AudioEngine.shared.play(.bossDestroy)
         Haptics.heavy()
         shake(intensity: 22, duration: 0.8)
+        hitStop(duration: 0.12)
 
         let center = boss.position
         boss.removeFromParent()
@@ -1462,6 +1474,36 @@ final class GameScene: SKScene {
         actions.append(.move(to: .zero, duration: 0.04))
         battleLayer.removeAction(forKey: "shake")
         battleLayer.run(.sequence(actions), withKey: "shake")
+    }
+
+    /// Freezes the simulation for a beat to sell heavy impacts (capped at 0.15s).
+    private func hitStop(duration: TimeInterval) {
+        let clamped = min(duration, 0.15)
+        guard clamped > 0, !isPaused else { return }
+        isPaused = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + clamped) { [weak self] in
+            guard let self, self.session?.phase != .paused else { return }
+            self.isPaused = false
+        }
+    }
+
+    /// Amber ring marking a high-combo kill feeding the extra power-up chance.
+    private func comboRing(at point: CGPoint) {
+        let ring = SKShapeNode(circleOfRadius: 10)
+        ring.strokeColor = Theme.UI.amber
+        ring.fillColor = .clear
+        ring.lineWidth = 2
+        ring.alpha = 0.9
+        ring.zPosition = 20
+        ring.position = point
+        fxLayer.addChild(ring)
+        ring.run(.sequence([
+            .group([
+                .scale(to: 4.2, duration: 0.32),
+                .fadeAlpha(to: 0, duration: 0.32),
+            ]),
+            .removeFromParent(),
+        ]))
     }
 
     private func publishState() {
