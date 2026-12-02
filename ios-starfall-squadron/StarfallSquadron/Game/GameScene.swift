@@ -609,11 +609,20 @@ final class GameScene: SKScene {
         AudioEngine.shared.play(.shoot, pitchVariation: true)
 
         let beamX = player.position.x
-        for enemy in enemies where abs(enemy.position.x - beamX) < enemy.hitRadius + 7 && enemy.position.y > player.position.y {
-            damage(enemy: enemy, amount: 1)
+        let beamY = player.position.y + 24
+        for enemy in enemies where enemy.position.y > player.position.y {
+            let dx = abs(enemy.position.x - beamX)
+            let dy = abs(enemy.position.y - beamY)
+            if dx < enemy.hitRadius + 7 && dy < enemy.hitRadius + 40 {
+                damage(enemy: enemy, amount: 1)
+            }
         }
-        if let boss, boss.entryComplete, abs(boss.position.x - beamX) < boss.hullSize.width * 0.34 {
-            damage(boss: boss, amount: 1)
+        if let boss, boss.entryComplete {
+            let dx = abs(boss.position.x - beamX)
+            let dy = abs(boss.position.y - beamY)
+            if dx < boss.hullSize.width * 0.34 && dy < boss.hullSize.height * 0.4 {
+                damage(boss: boss, amount: 1)
+            }
         }
     }
 
