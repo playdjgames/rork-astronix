@@ -1,0 +1,86 @@
+{
+  "appContext": {
+    "appName": "Astronix",
+    "category": "arcade space shooter game",
+    "summary": "Astronix is a free portrait arcade space shooter for iPhone and iPad. Players drag one thumb to fly a starfighter, blast endless neon waves of alien formations with a boss every fifth wave, earn credits purely through play to unlock six starfighter hulls in the hangar, catch seven timed power-ups, and compete in a Daily Global Challenge with identical waves worldwide on Game Center leaderboards. No ads, no in-app purchases.",
+    "domainKeywords": [
+      "space shooter",
+      "arcade",
+      "starfighter",
+      "alien waves",
+      "boss battles",
+      "hangar",
+      "hulls",
+      "power-ups",
+      "daily challenge",
+      "leaderboard",
+      "neon",
+      "retro",
+      "synthwave",
+      "one thumb",
+      "free, no ads"
+    ],
+    "forbiddenInterpretations": [
+      "Galaxian or Galaga branding or sprites",
+      "racing game",
+      "puzzle game",
+      "casino or gambling",
+      "productivity app",
+      "fitness app",
+      "social network",
+      "in-app purchase store",
+      "purple gradient on white"
+    ]
+  },
+  "theme": {
+    "style": "Retro synthwave deep space: near-black void with a faint green tint, lit by toxic green neon haze and hot amber and ember glows like engine flare and plasma fire. Fine scanline grain, distant pinpoint stars, soft volumetric bloom and glowing horizon arcs give an arcade-cabinet energy. The backgrounds are cinematic but kept dark and open at the top so the bright game UI and headlines pop.",
+    "headlineFont": "font-family: 'Space Grotesk', sans-serif; weight 700; @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap');",
+    "headlineFontSize": 132,
+    "mockupIds": {
+      "iphone": "deep-blue",
+      "ipad": "space-gray"
+    },
+    "palette": {
+      "primary": "#060807",
+      "secondary": "#39FF14",
+      "accent": "#FFB800"
+    },
+    "layoutId": "hero-clipped"
+  },
+  "slides": [
+    {
+      "label": "Title Screen",
+      "backgroundPrompt": "Cinematic abstract digital art of a vast near-black void (#060807) with a soft toxic green (#39FF14) neon haze pooling low across the lower center and faint scattered pinpoint white stars. The light is gentle and diffused with a subtle glow from below, the upper 30% calm and deep black, and fine grain texture with soft bloom adding depth. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/582677e4-c10d-489f-9f23-c23362077637.png"
+    },
+    {
+      "label": "Gameplay",
+      "backgroundPrompt": "Dynamic abstract digital art of a near-black space backdrop with bursts of amber (#FFB800) and ember red-orange (#FF3B1F) light erupting inward from the left and right edges, streaked with motion-blur light trails for a sense of speed. Dramatic rim lighting from the lower sides leaves the upper 30% dark and calm, with glowing sparks drifting and a subtle grain for depth. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/e75bf102-8816-4534-a723-6502b6fb00fd.png"
+    },
+    {
+      "label": "Hangar",
+      "backgroundPrompt": "Calm 3D rendered scene of a dark green-tinted matte surface (#111611) receding into perspective, overlaid with a faint toxic green (#39FF14) glowing grid that fades softly toward the horizon. Soft overhead volumetric light and gentle reflections make the space feel roomy and quiet, with the upper 30% deep and uncluttered and a fine haze adding depth. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/4f7ed3ac-7632-4876-bddc-742e5018ebe2.png"
+    },
+    {
+      "label": "Daily Challenge",
+      "backgroundPrompt": "Cinematic abstract digital art of a near-black void with a massive glowing amber (#FFB800) arc curving across the lower third like a luminous horizon, its rim burning with warm light fading into ember orange (#FF3B1F). Faint thin curved lattice lines drift over the arc, and the upper 30% stays dark and open with sparse stars and a soft atmospheric glow above the curve. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/b2590497-b078-467f-9c07-32835d708735.png"
+    },
+    {
+      "label": "Rankings",
+      "backgroundPrompt": "Abstract digital art of a near-black backdrop (#060807) with a single tall vertical column of toxic green (#39FF14) neon light rising from the bottom center, softening into a diffused beam that fades before the top. Restrained volumetric rays and fine glowing particles float around the column, and the upper 30% remains dark and calm with subtle grain and a gentle vignette. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/fff0afcf-ebe4-4fc5-8651-d7e2530e6219.png"
+    }
+  ],
+  "headlines": {
+    "en": {
+      "Title Screen": "Free<br>Nothing Attached",
+      "Gameplay": "One Thumb<br>Endless Waves",
+      "Hangar": "Earned<br>Never Bought",
+      "Daily Challenge": "Same Waves<br>Whole World",
+      "Rankings": "Pure Skill<br>Top Rank"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+Thank you for reviewing Astronix 1.1.5. Here is a summary of what changed and how to review it.
+
+WHAT CHANGED IN 1.1.5
+1. Store listing corrected. The app was renamed from "Starfall Squadron" to "Astronix" in an earlier update, but the description still used the old name. We rewrote the description from scratch and added release notes. The app name, icon, and in-app screens already say Astronix.
+2. iPad support kept. Version 1.1.4 shipped for iPad, so 1.1.5 still supports iPad. The layout is portrait-only on both iPhone and iPad. The new 12.9-inch iPad screenshots were taken from this build.
+3. Privacy manifest added. PrivacyInfo.xcprivacy now declares UserDefaults access (reason CA92.1). UserDefaults is only used to store settings, earned credits, unlocked ships, and local high scores on the device.
+4. App Privacy label updated to be accurate. It changed from "Data Not Collected" to "Gameplay Content - App Functionality - Not Linked to You", because finished-run scores are posted to Apple Game Center leaderboards. No other data leaves the device, and there is no developer-run server.
+
+HOW TO REVIEW
+- No account, login, or demo credentials are needed. The app opens straight to the main menu.
+- PLAY starts a classic run. Controls are explained under HOW TO PLAY on the main menu. You can pause a run at any time.
+- DAILY CHALLENGE: every player gets the same fixed wave set for each UTC day. It resets at 00:00 UTC.
+- HANGAR: there are six ships. VANGUARD is free. The others cost in-game credits: TEMPEST 2,500, AEGIS 6,000, NOVA 11,000, HELLION 18,000, SOLARIS PRIME 30,000. Credits can only be earned by playing (based on score and wave reached). Paint schemes unlock from lifetime score.
+- HIGH SCORES / GAME CENTER: global leaderboards use Game Center. If Game Center is not signed in, the game is still fully playable. Scores are saved locally and queued for submission.
+- SETTINGS: player preferences such as haptics.
+
+MONETIZATION
+- No in-app purchases, subscriptions, or ads. The app does not use StoreKit. The "buy" buttons in the Hangar only spend in-game credits earned through play. No real money is involved at any point.
+- No third-party SDKs, analytics, or tracking, and no App Tracking Transparency prompt.
+- Only exempt encryption is used.
+
+CONTENT
+- All artwork, ship and enemy names, music, and sound effects are original.
+- Gameplay is stylized neon sci-fi shooting of alien ships, with no gore.
+- Astronix is not a medical device.
+
+Contact: Destin Mitchell, dutter07@gmail.com
