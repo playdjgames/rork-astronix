@@ -40,6 +40,10 @@ struct SettingsView: View {
                         gameCenterRow
                     }
 
+                    group("PRIVACY") {
+                        privacyRow
+                    }
+
                     Text("ASTRONIX  •  An original arcade shooter.")
                         .font(Theme.label(11, weight: .semibold))
                         .tracking(1.2)
@@ -101,6 +105,38 @@ struct SettingsView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 13)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Opens the published privacy policy — the in-app link App Review asks for.
+    @ViewBuilder
+    private var privacyRow: some View {
+        if let url = URL(string: "https://playdjgames.com/privacy") {
+            Link(destination: url) {
+                HStack(spacing: 12) {
+                    Image(systemName: "lock.shield.fill")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(Theme.green)
+                        .frame(width: 26)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("PRIVACY POLICY")
+                            .font(Theme.label(15))
+                            .tracking(1.2)
+                            .foregroundStyle(.white)
+                        Text("How Astronix handles your data.")
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(Theme.green.opacity(0.6))
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(Theme.green.opacity(0.6))
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 13)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Privacy Policy")
+        }
     }
 
     private var statusCaption: String {

@@ -1,0 +1,21 @@
+Thank you for reviewing Astronix 1.1.8. Here is what changed and how to review it.
+
+WHAT CHANGED IN 1.1.8
+1. Hull abilities. Every starfighter except the Vanguard now has an active ability with a cooldown ring button (bottom-right of the HUD): Tempest DASH, Aegis FORTIFY shield, Nova BURST, Hellion LANCE, Solaris Prime OVERDRIVE.
+2. Permanent hangar upgrades. Credits can now be spent on permanent upgrades (fire rate, damage, extra lives) that stack with every hull. A PERMANENT UPGRADES section sits at the top of the Hangar.
+3. Laser power-up now damages the full vertical beam path above the ship, not just enemies near the nose.
+4. Drop balance: power-up drop rates were reduced and the high-combo bonus drop lowered, so runs stay tense.
+5. Scores past 999,999 now display in full in the HUD (with thousands separators) instead of freezing.
+6. Privacy Policy link added in Settings, and the privacy manifest now ships inside the app target.
+
+HOW TO REVIEW
+- No account, login, or demo credentials are needed. The app opens straight to the main menu.
+- PLAY starts a classic run. Drag anywhere to steer; controls are explained under HOW TO PLAY. You can pause a run at any time.
+- DAILY CHALLENGE: every player gets the same fixed wave set for each UTC day. It resets at 00:00 UTC.
+- HANGAR: six ships. VANGUARD is free; the others cost in-game credits earned only through play. Paint schemes unlock from lifetime score.
+- HIGH SCORES / GAME CENTER: global leaderboards use Game Center. If Game Center is not signed in, the game is still fully playable; scores are saved locally and queued.
+- SETTINGS: audio, haptics, auto-fire, Game Center status, and the Privacy Policy link.
+
+MONETIZATION
+- No in-app purchases, subscriptions, or ads. The app does not use StoreKit. Hangar "buy" buttons only spend in-game credits earned through play. No real money is involved at any point.
+- No developer-run server. App Privacy: Gameplay Content, App Functionality, Not Linked to You (finished-run scores posted to Game Center). Everything else stays on the device.
