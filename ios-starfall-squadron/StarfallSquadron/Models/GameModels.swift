@@ -75,11 +75,11 @@ enum EnemyKind: String, CaseIterable, Codable, Sendable {
 
     var dropChance: Double {
         switch self {
-        case .scout: 0.04
-        case .striker: 0.07
-        case .phantom: 0.09
-        case .guardian: 0.14
-        case .elite: 0.35
+        case .scout: 0.025
+        case .striker: 0.045
+        case .phantom: 0.06
+        case .guardian: 0.09
+        case .elite: 0.25
         }
     }
 
