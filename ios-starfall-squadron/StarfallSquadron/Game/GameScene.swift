@@ -1176,11 +1176,9 @@ final class GameScene: SKScene {
         }
         Haptics.medium()
         maybeDropPowerUp(from: enemy)
-        if comboCount >= 5 {
+        if comboCount >= 5, powerUps.count < 3, Double.random(in: 0...1) < 0.15 {
             comboRing(at: enemy.position)
-            if Double.random(in: 0...1) < 0.65 {
-                dropPowerUp(at: enemy.position)
-            }
+            dropPowerUp(at: enemy.position)
         }
     }
 
@@ -1278,6 +1276,7 @@ final class GameScene: SKScene {
     // MARK: - Power-ups
 
     private func maybeDropPowerUp(from enemy: EnemyNode) {
+        guard powerUps.count < 3 else { return }
         let chance = enemy.kind.dropChance * (modifier?.dropScale ?? 1)
         guard Double.random(in: 0...1) < chance else { return }
         dropPowerUp(at: enemy.position)
